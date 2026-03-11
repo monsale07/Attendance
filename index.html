@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Attendance System</title>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .attendance-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+        h2 {
+            color: #1a73e8;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        input:focus {
+            border-color: #1a73e8;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #1557b0;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #message {
+            margin-top: 20px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="attendance-card">
+        <h2>Attendance Form</h2>
+        <form id="attendanceForm">
+            <input type="text" name="FullName" placeholder="Enter Full Name" required>
+            <input type="text" name="Section" placeholder="Enter Section (e.g. BSIT-3A)" required>
+            
+            <button type="submit" id="submitBtn">Submit Attendance</button>
+        </form>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        /** * MAHALAGA: Palitan ang URL sa ibaba ng iyong 'Web App URL' 
+         * mula sa Google Apps Script Deployment.
+         **/
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxgn_112dLEqxnH7xhTR6C7DEuxKXDBRwOA5soViJ8DVLQSBgykslrJ08W96EA5y-lK/exec';
+        
+        const form = document.getElementById('attendanceForm');
+        const btn = document.getElementById('submitBtn');
+        const msg = document.getElementById('message');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            
+            // Visual feedback habang nag-sesend
+            btn.disabled = true;
+            btn.innerText = "Sending... Please wait";
+            msg.innerHTML = "Submitting to database...";
+            msg.className = "";
+
+            // I-send ang form data gamit ang POST method
+            fetch(scriptURL, { 
+                method: 'POST', 
+                body: new FormData(form)
+            })
+            .then(response => {
+                msg.innerHTML = "✓ Success! Your attendance is recorded.";
+                msg.className = "success";
+                form.reset(); // Linisin ang input fields
+                btn.disabled = false;
+                btn.innerText = "Submit Attendance";
+            })
+            .catch(error => {
+                msg.innerHTML = "X Error! Check your internet or script URL.";
+                msg.className = "error";
+                console.error('Error!', error.message);
+                btn.disabled = false;
+                btn.innerText = "Try Again";
+            });
+        });
+    </script>
+
+</body>
+</html>
